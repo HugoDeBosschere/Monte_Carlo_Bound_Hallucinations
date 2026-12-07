@@ -2,7 +2,7 @@
 Counterexample to the variance bound of Fu et al. (2021), Theorem 2.
 
 Their bound is claimed for every B satisfying their assumptions (zeta n > 4, B column
-sub-stochastic and \sum_{i,j}^{n} B_{ij}^2 < 1), so a single fixed B where it fails is enough. B is fixed here; the only randomness
+sub-stochastic and sum_{i,j}^{n} B_{ij}^2 < 1), so a single fixed B where it fails is enough. B is fixed here; the only randomness
 is in the perturbations T_k, over which Var(R' - R) is taken.
 
 Variables  <->  notation in the PDF
