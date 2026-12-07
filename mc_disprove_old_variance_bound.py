@@ -29,9 +29,9 @@ import matplotlib.pyplot as plt
 
 rng = np.random.default_rng(0)
 
-N_LIST = [10, 100, 1000]
-N_SAMPLES_MAX = {10: 1000, 100: 1000, 1000: 100}
-SAMPLE_LIST = [10, 20, 50, 100, 200, 500, 1000]
+N_LIST = [10] #100, 1000]  # , 10000]
+N_SAMPLES_MAX = {10: 1000, 100: 1000, 1000: 100, 10000: 10}
+SAMPLE_LIST = [10, 20, 50] #, 100, 200, 500, 1000]
 R = 20
 
 
@@ -127,6 +127,6 @@ axes_b[0, 0].set_ylabel(f"Var(R' - R),  truncation r = {R}")
 axes_s[0, 0].legend(fontsize=8)
 fig_s.tight_layout()
 fig_b.tight_layout()
-fig_s.savefig("julia_viz/mc_disprove_scatter.png", dpi=150)
-fig_b.savefig("julia_viz/mc_disprove_bars.png", dpi=150)
+fig_s.savefig("mc_disprove_scatter.png", dpi=150)
+fig_b.savefig("mc_disprove_bars.png", dpi=150)
 plt.show()

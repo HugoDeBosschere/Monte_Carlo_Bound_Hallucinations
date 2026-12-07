@@ -17,9 +17,6 @@ Variables  <->  notation in the PDF
                 = (zeta n)^2 n delta^2 (2 + n delta^2) / ((zeta n - 1)^2 ((zeta n)^2 - (1 + n delta^2)^2))
   n_samples   : number of Monte Carlo draws = number of times R' - R is computed
   m           : number of draws used to estimate Var(R' - R)  (x-axis of the plots)
-  std_err     : sqrt((mu_4 - sigma^4) / m), asymptotic standard deviation of (s^2 - sigma^2).
-                Since the central limit theorem implies that (s^2 - sigma^2) converges in distribution
-                to a normal law, we use 2 * std_err as 95% confidence intervals.
 """
 import time
 import numpy as np
@@ -27,9 +24,9 @@ import matplotlib.pyplot as plt
 
 rng = np.random.default_rng(0)
 
-N_LIST = [10, 100, 1000]  # , 10000]
+N_LIST = [10] #100, 1000]  # , 10000]
 N_SAMPLES_MAX = {10: 1000, 100: 1000, 1000: 100, 10000: 10}
-SAMPLE_LIST = [10, 20, 50, 100, 200, 500, 1000]
+SAMPLE_LIST = [10, 20, 50] #, 100, 200, 500, 1000]
 R = 20
 
 
@@ -95,12 +92,8 @@ for row, n in enumerate(N_LIST):
              "zeta = 2/n": lambda: random_B(n, 2 / n)}[case]()
         zeta = (B > 0).mean()
         t0 = time.time()
-        emp_var, std_err = np.zeros(len(sample_list)), np.zeros(len(sample_list))
-        for i, m in enumerate(sample_list):
-            diffs = simulate(B, zeta, delta2, m)  # fresh i.i.d. draws for each m
-            emp_var[i] = diffs.var(ddof=1)
-            mu4 = ((diffs - diffs.mean())**4).mean()
-            std_err[i] = np.sqrt((mu4 - emp_var[i]**2) / m)
+        diffs = simulate(B, zeta, delta2, sample_list[-1])
+        emp_var = [diffs[:m].var(ddof=1) for m in sample_list]  # Var estimated with the first m draws
         var_bound, cov_bound, total_bound, old_bound = bounds(n, zeta, delta2)
         print(f"n={n:5d}  {case:10s}  zeta={zeta:.4f}  time={time.time() - t0:7.1f}s  "
               f"emp Var(m={sample_list[-1]})={emp_var[-1]:.3e}  bound={total_bound:.3e}  "
@@ -109,8 +102,7 @@ for row, n in enumerate(N_LIST):
 
         # Scatter plot: empirical variance vs number of draws m, bounds as horizontal lines
         ax = axes_s[row, col]
-        ax.errorbar(sample_list, emp_var, yerr=2 * std_err, fmt="o", color="red", capsize=3, zorder=3,
-                    label="Monte Carlo estimate $\\pm$ 2 s.e.")
+        ax.scatter(sample_list, emp_var, color="red", s=30, zorder=3, label="Monte Carlo estimate")
         ax.axhline(total_bound, color="blue", lw=2, label="corrected bound")
         ax.axhline(var_bound, color="gray", lw=1.5, ls="--", label="variance-sum bound")
         ax.axhline(cov_bound, color="gray", lw=1.5, ls=":", label="covariance-sum bound")
