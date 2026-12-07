@@ -1,8 +1,8 @@
 """
 Counterexample to the variance bound of Fu et al. (2021), Theorem 2.
 
-Their bound is claimed for every B satisfying their assumptions (zeta n > 4, B row and column
-sub-stochastic), so a single fixed B where it fails is enough. B is fixed here; the only randomness
+Their bound is claimed for every B satisfying their assumptions (zeta n > 4, B column
+sub-stochastic and \sum_{i,j}^{n} B_{ij}^2 < 1), so a single fixed B where it fails is enough. B is fixed here; the only randomness
 is in the perturbations T_k, over which Var(R' - R) is taken.
 
 Variables  <->  notation in the PDF
@@ -127,6 +127,6 @@ axes_b[0, 0].set_ylabel(f"Var(R' - R),  truncation r = {R}")
 axes_s[0, 0].legend(fontsize=8)
 fig_s.tight_layout()
 fig_b.tight_layout()
-fig_s.savefig("mc_disprove_scatter.png", dpi=150)
-fig_b.savefig("mc_disprove_bars.png", dpi=150)
+fig_s.savefig("julia_viz/mc_disprove_scatter.png", dpi=150)
+fig_b.savefig("julia_viz/mc_disprove_bars.png", dpi=150)
 plt.show()
