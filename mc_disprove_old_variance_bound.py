@@ -107,15 +107,14 @@ for col, n in enumerate(N_LIST):
     ax.set_xlabel("number of Monte Carlo draws m")
     ax.grid(alpha=0.3)
 
-    # Bar plot: red = empirical variance and yellow = old bound, transparent and superposed;
-    # blue line = corrected bound. Pure red on top <=> Monte Carlo above the old bound.
+    # Bar plot: red bars = empirical variance with 2 std errors; both bounds as horizontal lines
     ax = axes_b[0, col]
     x = np.arange(len(sample_list))
-    mc_bars = ax.bar(x, emp_var, width=0.7, color="red", alpha=0.5)
-    old_bars = ax.bar(x, old_bound, width=0.7, color="gold", alpha=0.5)
-    line = ax.axhline(total_bound, color="blue", lw=2)
-    ax.legend([mc_bars[0], old_bars[0], line],
-              ["Monte Carlo estimate", "Fu et al.'s bound", "corrected bound"], fontsize=7)
+    ax.bar(x, emp_var, width=0.7, color="red", alpha=0.6, yerr=2 * std_err, capsize=3,
+           label="Monte Carlo estimate $\\pm$ 2 s.e.")
+    ax.axhline(total_bound, color="blue", lw=2, zorder=3, label="corrected bound")
+    ax.axhline(old_bound, color="gold", lw=2, zorder=3, label="Fu et al.'s bound")
+    ax.legend(loc="upper right", fontsize=7)
     ax.set_xticks(x, sample_list)
     ax.set_yscale("log")
     ax.set_title(title, fontsize=10)
@@ -124,7 +123,7 @@ for col, n in enumerate(N_LIST):
 
 axes_s[0, 0].set_ylabel(f"Var(R' - R),  truncation r = {R}")
 axes_b[0, 0].set_ylabel(f"Var(R' - R),  truncation r = {R}")
-axes_s[0, 0].legend(fontsize=8)
+axes_s[0, 0].legend(loc="upper right", fontsize=8)
 fig_s.tight_layout()
 fig_b.tight_layout()
 fig_s.savefig("mc_disprove_scatter.png", dpi=150)

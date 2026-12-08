@@ -17,6 +17,8 @@ Variables  <->  notation in the PDF
                 = (zeta n)^2 n delta^2 (2 + n delta^2) / ((zeta n - 1)^2 ((zeta n)^2 - (1 + n delta^2)^2))
   n_samples   : number of Monte Carlo draws = number of times R' - R is computed
   m           : number of draws used to estimate Var(R' - R)  (x-axis of the plots)
+  std_err     : sqrt((mu_4 - sigma^4) / m), asymptotic standard deviation of (s^2 - sigma^2);
+                2 * std_err is used as a ~95% confidence interval (bar plot error bars)
 """
 import time
 import numpy as np
@@ -92,8 +94,12 @@ for row, n in enumerate(N_LIST):
              "zeta = 2/n": lambda: random_B(n, 2 / n)}[case]()
         zeta = (B > 0).mean()
         t0 = time.time()
-        diffs = simulate(B, zeta, delta2, sample_list[-1])
-        emp_var = [diffs[:m].var(ddof=1) for m in sample_list]  # Var estimated with the first m draws
+        emp_var, std_err = np.zeros(len(sample_list)), np.zeros(len(sample_list))
+        for i, m in enumerate(sample_list):
+            diffs = simulate(B, zeta, delta2, m)  # fresh i.i.d. draws for each m
+            emp_var[i] = diffs.var(ddof=1)
+            mu4 = ((diffs - diffs.mean())**4).mean()
+            std_err[i] = np.sqrt((mu4 - emp_var[i]**2) / m)
         var_bound, cov_bound, total_bound, old_bound = bounds(n, zeta, delta2)
         print(f"n={n:5d}  {case:10s}  zeta={zeta:.4f}  time={time.time() - t0:7.1f}s  "
               f"emp Var(m={sample_list[-1]})={emp_var[-1]:.3e}  bound={total_bound:.3e}  "
@@ -114,17 +120,15 @@ for row, n in enumerate(N_LIST):
         ax.set_xlabel("number of Monte Carlo draws m")
         ax.grid(alpha=0.3)
 
-        # Bar plot: red = empirical variance and blue = total bound, transparent and superposed;
-        # yellow line = old bound. Pure red on top <=> Monte Carlo above the total bound.
+        # Bar plot: red bars = empirical variance with 2 std errors; both bounds as horizontal lines
         ax = axes_b[row, col]
         x = np.arange(len(sample_list))
-        mc_bars = ax.bar(x, emp_var, width=0.7, color="red", alpha=0.5)
-        bound_bars = ax.bar(x, total_bound, width=0.7, color="blue", alpha=0.5)
-        handles, labels = [mc_bars[0], bound_bars[0]], ["Monte Carlo estimate", "corrected bound"]
+        ax.bar(x, emp_var, width=0.7, color="red", alpha=0.6, yerr=2 * std_err, capsize=3,
+               label="Monte Carlo estimate $\\pm$ 2 s.e.")
+        ax.axhline(total_bound, color="blue", lw=2, zorder=3, label="corrected bound")
         if np.isfinite(old_bound):
-            handles.append(ax.axhline(old_bound, color="gold", lw=2))
-            labels.append("Fu et al.'s bound")
-        ax.legend(handles, labels, fontsize=7)
+            ax.axhline(old_bound, color="gold", lw=2, zorder=3, label="Fu et al.'s bound")
+        ax.legend(loc="upper right", fontsize=7)
         ax.set_xticks(x, sample_list)
         ax.set_yscale("log")
         ax.set_title(title, fontsize=10)
@@ -135,7 +139,7 @@ for row, n in enumerate(N_LIST):
             axes_s[row, col].set_ylabel(f"Var(R' - R),  truncation r = {R}")
             axes_b[row, col].set_ylabel(f"Var(R' - R),  truncation r = {R}")
 
-axes_s[0, 0].legend(fontsize=8)
+axes_s[0, 0].legend(loc="upper right", fontsize=8)
 fig_s.tight_layout()
 fig_b.tight_layout()
 fig_s.savefig("mc_variance_scatter.png", dpi=150)
